@@ -1,0 +1,73 @@
+async function runBellmanFord(start = 0) {
+
+    graph.resetColors();
+
+    let dist = {};
+    let prev = {};
+
+    // Başlangıç
+    graph.nodes.forEach(n => {
+        dist[n.id] = Infinity;
+        prev[n.id] = null;
+        n.distance = "∞";
+    });
+
+    dist[start] = 0;
+    graph.nodes[start].distance = 0;
+
+    drawGraph();
+    await sleep();
+
+    // V - 1 kez relax
+    for (let i = 0; i < graph.nodes.length - 1; i++) {
+
+        let updated = false;
+
+        for (let e of graph.edges) {
+
+            e.color = "#ffbc36";   // kontrol edilen
+            drawGraph();
+            await sleep();
+
+            if (
+                dist[e.from] !== Infinity &&
+                dist[e.from] + e.weight < dist[e.to]
+            ) {
+
+                dist[e.to] = dist[e.from] + e.weight;
+                prev[e.to] = e.from;
+
+                graph.nodes[e.to].distance = dist[e.to];
+
+                e.color = "#00ff88";   // başarılı relax
+                updated = true;
+
+            } else {
+                e.color = "#888";      // değişmedi
+            }
+
+            drawGraph();
+            await sleep();
+        }
+
+        // Eğer bu turda hiçbir güncelleme olmadıysa erken bitir
+        if (!updated) break;
+    }
+
+    // NEGATİF CYCLE KONTROLÜ
+    for (let e of graph.edges) {
+
+        if (
+            dist[e.from] !== Infinity &&
+            dist[e.from] + e.weight < dist[e.to]
+        ) {
+
+            e.color = "red";
+            drawGraph();
+            alert("Negatif cycle tespit edildi!");
+            return;
+        }
+    }
+
+    alert("Bellman-Ford tamamlandı");
+}

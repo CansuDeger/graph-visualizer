@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Graph Visualizer</title>
+<link rel="stylesheet" href="tasarim.css">
+</head>
+<body>
+
+<header>
+    <h1>Graph Algorithm Visualizer</h1>
+</header>
+
+<div class="container">
+
+    <div class="sidebar">
+        <select id="algorithmSelect">
+            <option value="dijkstra">Dijkstra</option>
+            <option value="bellman">Bellman-Ford</option>
+            <option value="prim">Prim</option>
+            <option value="kruskal">Kruskal</option>
+        </select>
+
+        <label>
+            <input type="checkbox" id="directedToggle" checked onchange="toggleDirected()">
+            Directed
+        </label>
+
+        <button onclick="setMode('node')">Node Ekle</button>
+        <button onclick="setMode('edge')">Edge Ekle</button>
+        <button onclick="startAlgorithm()">Başlat</button>
+        <button onclick="resetGraph()">Reset</button>
+    </div>
+
+    <canvas id="graphCanvas"></canvas>
+
+<div class="rightPanel" id="kruskalPanel">
+    <h3>Edge Tablosu</h3>
+    <table id="edgeTable">
+        <thead>
+            <tr>
+                <th>From</th>
+                <th>To</th>
+                <th>Weight</th>
+                <th>Durum</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <h3>Priority Queue</h3>
+    <div id="pqBox"></div>
+
+    <h3 id="totalWeightBox"></h3>
+</div>
+
+</div>
+
+<script src="utils/graph.js"></script>
+<script src="utils/priorityQueue.js"></script>
+<script src="utils/unionFind.js"></script>
+
+<script src="algorithms/dijkstra.js"></script>
+<script src="algorithms/belmanFord.js"></script>
+<script src="algorithms/prim.js"></script>
+<script src="algorithms/kruskal.js"></script>
+
+<script src="script.js"></script>
+
+</body>
+</html>

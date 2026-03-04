@@ -1,0 +1,74 @@
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #f4f6fb;   /* Açık gri */
+    color: #222;
+}
+
+header {
+    text-align: center;
+    padding: 15px;
+    background: #ffffff;
+    color: #222;
+    border-bottom: 1px solid #ddd;
+}
+
+.container {
+    display: flex;
+    height: 90vh;
+}
+
+.sidebar {
+    width: 220px;
+    padding: 15px;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-right: 1px solid #ddd;
+}
+
+.rightPanel {
+   
+    flex: 0 0 480px;
+
+    background: #ffffff;
+    padding: 15px;
+    overflow-y: auto;
+    border-left: 1px solid #ddd;
+}
+
+canvas {
+    flex: 1;
+    background: #ffffff;   /* Canvas beyaz */
+}
+
+button, select {
+    padding: 6px;
+    border: 1px solid #ccc;
+    background: #f0f0f0;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #e0e0e0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 6px;
+    text-align: center;
+}
+
+.highlightRow {
+    background: #ffe08a;
+}
+#kruskalPanel {
+    display: none;
+      width: 420px;
+}
