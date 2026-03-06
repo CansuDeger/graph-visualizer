@@ -177,8 +177,11 @@ function sleep(ms = 800) {
 }
 
 function startAlgorithm() {
-
-    // başlangıç node kontrolü
+   
+    document.getElementById("kruskalPanel").style.display="none";
+    document.getElementById("primPanel").style.display="none";
+    document.getElementById("dijkstraPanel").style.display="none";
+    document.getElementById("bellmanPanel").style.display="none";
     if (startNode === null) {
         alert("Lütfen başlangıç düğümü seçin.");
         return;
@@ -194,8 +197,7 @@ function startAlgorithm() {
         graph.isDirected = false;
         document.getElementById("directedToggle").checked = false;
 
-        panel.style.display = "block";
-
+        document.getElementById("kruskalPanel").style.display="block";
         runKruskal();
     }
 
@@ -208,8 +210,7 @@ function startAlgorithm() {
 
         graph.isDirected = false;
         document.getElementById("directedToggle").checked = false;
-        panel.style.display = "block";
-        runPrim(startNode);
+        document.getElementById("primPanel").style.display="block";        runPrim(startNode);
     }
 
     if (alg === "dijkstra") {

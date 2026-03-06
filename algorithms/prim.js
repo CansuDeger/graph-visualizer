@@ -43,8 +43,7 @@ async function runPrim(start = 0) {
    showTotalWeight(totalWeight);
 
     // MST EDGE LİSTESİ
-    const panel = document.querySelector(".rightPanel");
-
+    const panel = document.getElementById("primPanel");
     let list = document.createElement("div");
     list.innerHTML = "<h3>MST Edges</h3>";
 

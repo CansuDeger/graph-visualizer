@@ -72,3 +72,9 @@ th, td {
     display: none;
       width: 420px;
 }
+#kruskalPanel,
+#primPanel,
+#dijkstraPanel,
+#bellmanPanel{
+    display:none;
+}
