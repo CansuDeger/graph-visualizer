@@ -4,6 +4,7 @@ const ctx = canvas.getContext("2d");
 canvas.width = canvas.clientWidth;
 canvas.height = canvas.clientHeight;
 
+let startNode = null;
 let mode = "node";
 let selectedNode = null;
 
@@ -40,8 +41,20 @@ canvas.addEventListener("click", (e) => {
             drawGraph();
         }
         else {
+
             let w = parseInt(prompt("Weight:"));
+
             if (isNaN(w)) {
+                selectedNode = null;
+                drawGraph();
+                return;
+            }
+
+            // Dijkstra negatif ağırlık kontrolü
+            let alg = document.getElementById("algorithmSelect").value;
+
+            if (alg === "dijkstra" && w < 0) {
+                alert("Dijkstra negatif ağırlık kabul etmez.");
                 selectedNode = null;
                 drawGraph();
                 return;
@@ -51,6 +64,20 @@ canvas.addEventListener("click", (e) => {
             selectedNode = null;
             drawGraph();
         }
+    }
+
+    // Başlangıç node seçimi
+    if (mode === "start") {
+
+        let node = getNodeAt(x, y);
+        if (node === null) return;
+
+        startNode = node;
+
+        graph.nodes.forEach(n => n.color = "#2979ff");
+        graph.nodes[node].color = "green";
+
+        drawGraph();
     }
 });
 
@@ -72,39 +99,40 @@ function drawGraph() {
         let to = graph.nodes[e.to];
 
         ctx.strokeStyle = e.color;
-ctx.lineWidth = e.color === "#00ff88" ? 5 : 2;      
+        ctx.lineWidth = e.color === "#00ff88" ? 5 : 2;
+
         ctx.beginPath();
         ctx.moveTo(from.x, from.y);
         ctx.lineTo(to.x, to.y);
         ctx.stroke();
 
-        // OK ÇİZ (Directed ise)
-       if (graph.isDirected) {
+        // Directed arrow
+        if (graph.isDirected) {
 
-    let angle = Math.atan2(to.y - from.y, to.x - from.x);
-    let radius = 20; // node radius
+            let angle = Math.atan2(to.y - from.y, to.x - from.x);
+            let radius = 20;
 
-    let arrowX = to.x - radius * Math.cos(angle);
-    let arrowY = to.y - radius * Math.sin(angle);
+            let arrowX = to.x - radius * Math.cos(angle);
+            let arrowY = to.y - radius * Math.sin(angle);
 
-    let arrowSize = 10;
+            let arrowSize = 10;
 
-    ctx.beginPath();
-    ctx.moveTo(arrowX, arrowY);
-    ctx.lineTo(
-        arrowX - arrowSize * Math.cos(angle - Math.PI / 6),
-        arrowY - arrowSize * Math.sin(angle - Math.PI / 6)
-    );
-    ctx.lineTo(
-        arrowX - arrowSize * Math.cos(angle + Math.PI / 6),
-        arrowY - arrowSize * Math.sin(angle + Math.PI / 6)
-    );
-    ctx.closePath();
-    ctx.fillStyle = e.color;
-    ctx.fill();
-}
+            ctx.beginPath();
+            ctx.moveTo(arrowX, arrowY);
+            ctx.lineTo(
+                arrowX - arrowSize * Math.cos(angle - Math.PI / 6),
+                arrowY - arrowSize * Math.sin(angle - Math.PI / 6)
+            );
+            ctx.lineTo(
+                arrowX - arrowSize * Math.cos(angle + Math.PI / 6),
+                arrowY - arrowSize * Math.sin(angle + Math.PI / 6)
+            );
+            ctx.closePath();
+            ctx.fillStyle = e.color;
+            ctx.fill();
+        }
 
-        // Weight
+        // weight
         let mx = (from.x + to.x) / 2;
         let my = (from.y + to.y) / 2;
 
@@ -113,25 +141,34 @@ ctx.lineWidth = e.color === "#00ff88" ? 5 : 2;
     }
 
     for (let n of graph.nodes) {
+
         ctx.fillStyle = n.color;
         ctx.beginPath();
         ctx.arc(n.x, n.y, 20, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = "white";
-ctx.fillText(n.id, n.x - 5, n.y + 2);
+        ctx.fillText(n.id, n.x - 5, n.y + 2);
 
-if (n.distance !== undefined) {
-    ctx.fillStyle = "black";
-    ctx.font = "12px Arial";
-    ctx.fillText(n.distance, n.x - 10, n.y + 35);
-}
+        if (n.distance !== undefined) {
+            ctx.fillStyle = "black";
+            ctx.font = "12px Arial";
+            ctx.fillText(n.distance, n.x - 10, n.y + 35);
+        }
+
+        // başlangıç node çemberi
+        if (n.id === startNode) {
+            ctx.strokeStyle = "green";
+            ctx.lineWidth = 3;
+            ctx.stroke();
+        }
     }
 }
 
 function resetGraph() {
     graph.reset();
     document.querySelector("#edgeTable tbody").innerHTML = "";
+    startNode = null;
     drawGraph();
 }
 
@@ -141,10 +178,15 @@ function sleep(ms = 800) {
 
 function startAlgorithm() {
 
+    // başlangıç node kontrolü
+    if (startNode === null) {
+        alert("Lütfen başlangıç düğümü seçin.");
+        return;
+    }
+
     let alg = document.getElementById("algorithmSelect").value;
     const panel = document.getElementById("kruskalPanel");
 
-    // Önce paneli gizle
     panel.style.display = "none";
 
     if (alg === "kruskal") {
@@ -152,38 +194,49 @@ function startAlgorithm() {
         graph.isDirected = false;
         document.getElementById("directedToggle").checked = false;
 
-        panel.style.display = "block"; // SADECE KRUSKAL
+        panel.style.display = "block";
 
         runKruskal();
     }
 
     if (alg === "prim") {
 
+        if (graph.isDirected) {
+            alert("Prim algoritması undirected graph gerektirir.");
+            return;
+        }
+
         graph.isDirected = false;
         document.getElementById("directedToggle").checked = false;
-
-        runPrim(0);
+        panel.style.display = "block";
+        runPrim(startNode);
     }
 
     if (alg === "dijkstra") {
 
-        graph.isDirected = true;
+        if (!graph.isDirected) {
+            alert("Dijkstra directed graph gerektirir.");
+            return;
+        }
+
         document.getElementById("directedToggle").checked = true;
 
-        runDijkstra(0);
+        runDijkstra(startNode);
     }
 
-if (alg === "bellman") {
+    if (alg === "bellman") {
 
-    if (!graph.isDirected) {
-        alert("Bellman-Ford directed graph gerektirir. Lütfen directed modda graph oluşturun.");
-        return;
+        if (!graph.isDirected) {
+            alert("Bellman-Ford directed graph gerektirir. Lütfen directed modda graph oluşturun.");
+            return;
+        }
+
+        document.getElementById("directedToggle").checked = true;
+
+        runBellmanFord(startNode);
     }
+}
 
-    document.getElementById("directedToggle").checked = true;
-    runBellmanFord(0);
-}
-}
 function updateEdgeTable(edges, currentIndex, resultMap) {
 
     const tbody = document.querySelector("#edgeTable tbody");
@@ -192,10 +245,12 @@ function updateEdgeTable(edges, currentIndex, resultMap) {
     edges.forEach((e, i) => {
 
         let row = document.createElement("tr");
+
         if (i === currentIndex)
             row.style.background = "orange";
 
         let status = "";
+
         if (resultMap.has(i))
             status = resultMap.get(i) ? "✅" : "❌";
 
@@ -209,11 +264,14 @@ function updateEdgeTable(edges, currentIndex, resultMap) {
         tbody.appendChild(row);
     });
 }
+
 function showTotalWeight(value){
     const panel = document.querySelector(".rightPanel");
+
     const div = document.createElement("div");
     div.style.marginTop = "15px";
     div.style.fontWeight = "bold";
     div.innerText = "Prim MST Toplam Ağırlık: " + value;
+
     panel.appendChild(div);
 }

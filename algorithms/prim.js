@@ -4,7 +4,7 @@ async function runPrim(start = 0) {
 
     let visited = new Set();
     let pq = new PriorityQueue();
-
+    let mstEdges = [];
     let totalWeight = 0;
 
     visited.add(start);
@@ -23,6 +23,7 @@ async function runPrim(start = 0) {
 
         // MST'ye ekle
         e.color = "#00ff88";
+        mstEdges.push(e);
         totalWeight += e.weight;
 
         visited.add(e.to);
@@ -39,5 +40,23 @@ async function runPrim(start = 0) {
             });
     }
 
-    alert("Prim MST Toplam Ağırlık: " + totalWeight);
+   showTotalWeight(totalWeight);
+
+    // MST EDGE LİSTESİ
+    const panel = document.querySelector(".rightPanel");
+
+    let list = document.createElement("div");
+    list.innerHTML = "<h3>MST Edges</h3>";
+
+    mstEdges.forEach(e => {
+
+        let item = document.createElement("div");
+
+        item.innerText =
+            e.from + " → " + e.to + " (w:" + e.weight + ")";
+
+        list.appendChild(item);
+    });
+
+    panel.appendChild(list);
 }

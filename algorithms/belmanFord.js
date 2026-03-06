@@ -68,6 +68,23 @@ async function runBellmanFord(start = 0) {
             return;
         }
     }
+    // FINAL PATH ÇİZ
+    for (let node in prev) {
 
+        let parent = prev[node];
+
+        if (parent !== null) {
+
+            let edge = graph.edges.find(
+                e => e.from == parent && e.to == node
+            );
+
+            if (edge) {
+                edge.color = "#00ff88";
+            }
+        }
+    }
+
+    drawGraph();
     alert("Bellman-Ford tamamlandı");
 }

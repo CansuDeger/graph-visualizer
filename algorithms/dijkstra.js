@@ -58,6 +58,23 @@ async function runDijkstra(start = 0) {
         drawGraph();
         await sleep();
     }
+    // FINAL SHORTEST PATH ÇİZ
+    for (let node in prev) {
 
+        let parent = prev[node];
+
+        if (parent !== null) {
+
+            let edge = graph.edges.find(
+                e => e.from == parent && e.to == node
+            );
+
+            if (edge) {
+                edge.color = "#00ff88";
+            }
+        }
+    }
+
+    drawGraph();
     alert("Dijkstra tamamlandı");
 }
