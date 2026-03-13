@@ -1,13 +1,15 @@
 async function runDijkstra(start = 0) {
 
     graph.resetColors();
+    const panel = document.getElementById("dijkstraPanel");
+    panel.innerHTML = "<h3>Distance Table</h3>";
+    let step = 1;
     document.getElementById("totalWeightBox")?.remove();
 
     let dist = {};
     let prev = {};
     let visited = new Set();
     let pq = new PriorityQueue();
-
     // Başlangıç değerleri
     graph.nodes.forEach(n => {
         dist[n.id] = Infinity;
@@ -26,7 +28,8 @@ async function runDijkstra(start = 0) {
 
         if (visited.has(current)) continue;
         visited.add(current);
-
+        updateDijkstraTable(dist, step);
+        step++;
         graph.nodes[current].color = "#ffbc36";
         drawGraph();
         await sleep();
@@ -49,9 +52,11 @@ async function runDijkstra(start = 0) {
                     pq.enqueue(e.to, newDist);
 
                     e.color = "#00ff88"; // başarılı relax
-                } else {
+                } 
+                else {
                     e.color = "#ff4444"; // başarısız relax
                 }
+
             });
 
         graph.nodes[current].color = "#00ff88";

@@ -79,6 +79,44 @@ canvas.addEventListener("click", (e) => {
 
         drawGraph();
     }
+    if (mode === "delete") {
+
+        let node = getNodeAt(x, y);
+
+        // NODE SİL
+        if (node !== null) {
+
+            graph.nodes.splice(node,1);
+
+            graph.edges = graph.edges.filter(e =>
+                e.from !== node && e.to !== node
+            );
+
+            // idleri yeniden düzenle
+            graph.nodes.forEach((n,i)=> n.id=i);
+
+            graph.edges.forEach(e=>{
+                if(e.from>node) e.from--;
+                if(e.to>node) e.to--;
+            });
+
+            drawGraph();
+            return;
+    }
+
+    // EDGE SİL
+    graph.edges = graph.edges.filter(e => {
+
+        let from = graph.nodes[e.from];
+        let to = graph.nodes[e.to];
+
+        let d = distancePointToSegment(x,y,from.x,from.y,to.x,to.y);
+
+        return d > 10;
+    });
+
+    drawGraph();
+}
 });
 
 function getNodeAt(x, y) {
@@ -182,24 +220,25 @@ function startAlgorithm() {
     document.getElementById("primPanel").style.display="none";
     document.getElementById("dijkstraPanel").style.display="none";
     document.getElementById("bellmanPanel").style.display="none";
-    if (startNode === null) {
-        alert("Lütfen başlangıç düğümü seçin.");
-        return;
-    }
-
+    
     let alg = document.getElementById("algorithmSelect").value;
+    if (alg !== "kruskal" && startNode === null) {
+    alert("Lütfen başlangıç düğümü seçin.");
+    return;
+   }
     const panel = document.getElementById("kruskalPanel");
 
     panel.style.display = "none";
 
     if (alg === "kruskal") {
 
-        graph.isDirected = false;
-        document.getElementById("directedToggle").checked = false;
-
+        if (graph.isDirected) {
+            alert("Kruskal directed graph üzerinde çalışmaz.");
+            return;
+        }
         document.getElementById("kruskalPanel").style.display="block";
         runKruskal();
-    }
+}
 
     if (alg === "prim") {
 
@@ -214,26 +253,12 @@ function startAlgorithm() {
     }
 
     if (alg === "dijkstra") {
-
-        if (!graph.isDirected) {
-            alert("Dijkstra directed graph gerektirir.");
-            return;
-        }
-
-        document.getElementById("directedToggle").checked = true;
-
+        document.getElementById("dijkstraPanel").style.display = "block";
         runDijkstra(startNode);
     }
 
     if (alg === "bellman") {
-
-        if (!graph.isDirected) {
-            alert("Bellman-Ford directed graph gerektirir. Lütfen directed modda graph oluşturun.");
-            return;
-        }
-
-        document.getElementById("directedToggle").checked = true;
-
+        document.getElementById("bellmanPanel").style.display = "block";
         runBellmanFord(startNode);
     }
 }
@@ -275,4 +300,67 @@ function showTotalWeight(value){
     div.innerText = "Prim MST Toplam Ağırlık: " + value;
 
     panel.appendChild(div);
+}
+function distancePointToSegment(px,py,x1,y1,x2,y2){
+
+    let A = px - x1;
+    let B = py - y1;
+    let C = x2 - x1;
+    let D = y2 - y1;
+
+    let dot = A * C + B * D;
+    let len_sq = C * C + D * D;
+    let param = dot / len_sq;
+
+    let xx,yy;
+
+    if(param < 0){
+        xx = x1;
+        yy = y1;
+    }
+    else if(param > 1){
+        xx = x2;
+        yy = y2;
+    }
+    else{
+        xx = x1 + param * C;
+        yy = y1 + param * D;
+    }
+
+    let dx = px - xx;
+    let dy = py - yy;
+
+    return Math.sqrt(dx*dx + dy*dy);
+}
+function updateDijkstraTable(dist, step){
+
+    const panel = document.getElementById("dijkstraPanel");
+
+    let html = `<h4>Step ${step}</h4>`;
+
+    html += "<table><tr><th>Node</th><th>Distance</th></tr>";
+
+    for(let n in dist){
+        html += `<tr><td>${n}</td><td>${dist[n]}</td></tr>`;
+    }
+
+    html += "</table>";
+
+    panel.innerHTML += html;
+}
+function updateBellmanTable(dist, iteration){
+
+    const panel = document.getElementById("bellmanPanel");
+
+    let html = `<h4>Iteration ${iteration}</h4>`;
+
+    html += "<table><tr><th>Node</th><th>Distance</th></tr>";
+
+    for(let n in dist){
+        html += `<tr><td>${n}</td><td>${dist[n]}</td></tr>`;
+    }
+
+    html += "</table>";
+
+    panel.innerHTML += html;
 }

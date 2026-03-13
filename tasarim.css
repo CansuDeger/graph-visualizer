@@ -15,11 +15,12 @@ header {
 
 .container {
     display: flex;
-    height: 90vh;
+    height:calc(100vh - 70px);
 }
 
 .sidebar {
     width: 220px;
+    min-width: 220px;
     padding: 15px;
     background: #ffffff;
     display: flex;
@@ -28,20 +29,22 @@ header {
     border-right: 1px solid #ddd;
 }
 
-.rightPanel {
-   
-    flex: 0 0 480px;
+.rightPanel{
+    flex:0 0 auto;
+    min-width:350px;
+    width:max-content;
 
-    background: #ffffff;
-    padding: 15px;
-    overflow-y: auto;
-    border-left: 1px solid #ddd;
+    background:white;
+    padding:10px;
+    border-left:1px solid #ddd;
+
+    overflow-y:auto;
 }
 
 canvas {
     flex: 1;
-    background: #ffffff;   /* Canvas beyaz */
-}
+    background: #ffffff; 
+    min-width: 300px;}
 
 button, select {
     padding: 6px;
@@ -55,13 +58,14 @@ button:hover {
 }
 
 table {
-    width: 100%;
+    width: max-content;
     border-collapse: collapse;
 }
 
 th, td {
     border: 1px solid #ccc;
-    padding: 6px;
+    padding:6px 10px;
+    white-space:nowrap;
     text-align: center;
 }
 

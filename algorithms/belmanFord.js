@@ -1,7 +1,9 @@
 async function runBellmanFord(start = 0) {
 
     graph.resetColors();
-
+    const panel = document.getElementById("bellmanPanel");
+    panel.innerHTML = "<h3>Relaxation Table</h3>";
+    let iteration = 1;
     let dist = {};
     let prev = {};
 
@@ -41,7 +43,8 @@ async function runBellmanFord(start = 0) {
 
                 e.color = "#00ff88";   // başarılı relax
                 updated = true;
-
+                updateBellmanTable(dist);
+                iteration++;
             } else {
                 e.color = "#888";      // değişmedi
             }
@@ -60,6 +63,7 @@ async function runBellmanFord(start = 0) {
         if (
             dist[e.from] !== Infinity &&
             dist[e.from] + e.weight < dist[e.to]
+            
         ) {
 
             e.color = "red";
