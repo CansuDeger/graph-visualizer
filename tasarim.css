@@ -1,80 +1,146 @@
 body {
     margin: 0;
-    font-family: Arial;
-    background: #f4f6fb;   /* Açık gri */
-    color: #222;
+    font-family: "Segoe UI", Arial;
+    background: #eef2f7;
+    color: #333;
 }
 
+/* HEADER */
 header {
     text-align: center;
     padding: 15px;
-    background: #ffffff;
-    color: #222;
-    border-bottom: 1px solid #ddd;
+    background: linear-gradient(90deg, #2979ff, #00c6ff);
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+    letter-spacing: 1px;
 }
 
+/* LAYOUT */
 .container {
     display: flex;
-    height: 90vh;
+    height: 92vh;
 }
 
+/* SIDEBAR */
 .sidebar {
-    width: 220px;
+    width: 230px;
     padding: 15px;
     background: #ffffff;
     display: flex;
     flex-direction: column;
     gap: 10px;
     border-right: 1px solid #ddd;
+
+    box-shadow: 2px 0 10px rgba(0,0,0,0.05);
 }
 
-.rightPanel {
-   
-    flex: 0 0 480px;
-
-    background: #ffffff;
-    padding: 15px;
-    overflow-y: auto;
-    border-left: 1px solid #ddd;
-}
-
-canvas {
-    flex: 1;
-    background: #ffffff;   /* Canvas beyaz */
-}
-
-button, select {
-    padding: 6px;
-    border: 1px solid #ccc;
-    background: #f0f0f0;
+/* BUTONLAR */
+button {
+    padding: 8px;
+    border: none;
+    border-radius: 8px;
+    background: #2979ff;
+    color: white;
     cursor: pointer;
+    transition: 0.2s;
 }
 
 button:hover {
-    background: #e0e0e0;
+    background: #1565c0;
+    transform: scale(1.03);
+}
+
+/* SELECT */
+select {
+    padding: 6px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+/* CANVAS */
+canvas {
+    flex: 1;
+    min-width: 0;
+    background: #ffffff;
+}
+
+/* RIGHT PANEL */
+.rightPanel {
+    flex: 0 0 350px;
+    background: #ffffff;
+    padding: 15px;
+    border-left: 1px solid #ddd;
+
+    overflow-y: auto;
+}
+
+/* PANEL BOX */
+#kruskalPanel,
+#primPanel,
+#dijkstraPanel,
+#bellmanPanel {
+    display: none;
+    width: 100%;
+
+    background: #f9fbff;
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 15px;
+
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+}
+
+/* TABLO */
+.tableWrapper {
+    overflow-x: auto;
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
+    font-size: 13px;
 }
 
-th, td {
-    border: 1px solid #ccc;
+th {
+    background: #2979ff;
+    color: white;
     padding: 6px;
-    text-align: center;
 }
 
-.highlightRow {
-    background: #ffe08a;
+td {
+    padding: 6px;
+    border: 1px solid #ddd;
 }
-#kruskalPanel {
-    display: none;
-      width: 420px;
+
+/* HOVER EFFECT */
+tr:hover {
+    background: #e3f2fd;
 }
-#kruskalPanel,
-#primPanel,
-#dijkstraPanel,
-#bellmanPanel{
-    display:none;
+
+/* BAŞLIK */
+h3 {
+    margin-top: 0;
+}
+
+/* PRIM RESULT */
+.totalWeightBox {
+    margin-top: 10px;
+    padding: 10px;
+    background: #e8f5e9;
+    border-left: 5px solid #4caf50;
+    border-radius: 6px;
+    font-weight: bold;
+}
+button:nth-child(3) { background: #4caf50; } /* Node */
+button:nth-child(4) { background: #ff9800; } /* Edge */
+button:nth-child(5) { background: #9c27b0; } /* Start */
+button:nth-child(6) { background: #f44336; } /* Delete */
+.rightPanel div {
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
 }

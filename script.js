@@ -3,10 +3,43 @@ const ctx = canvas.getContext("2d");
 
 canvas.width = canvas.clientWidth;
 canvas.height = canvas.clientHeight;
-
+let draggingNode = null;
+let isDragging = false;
 let startNode = null;
 let mode = "node";
 let selectedNode = null;
+
+canvas.addEventListener("mousedown", (e) => {
+
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    let node = getNodeAt(x, y);
+
+    if (node !== null) {
+        draggingNode = node;
+        isDragging = true;
+    }
+});canvas.addEventListener("mousemove", (e) => {
+
+    if (!isDragging) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    let node = graph.nodes[draggingNode];
+
+    node.x = x;
+    node.y = y;
+
+    drawGraph();
+});
+canvas.addEventListener("mouseup", () => {
+    isDragging = false;
+    draggingNode = null;
+});
 
 function toggleDirected() {
     graph.isDirected = document.getElementById("directedToggle").checked;
@@ -213,21 +246,31 @@ function resetGraph() {
 function sleep(ms = 800) {
     return new Promise(r => setTimeout(r, ms));
 }
-
 function startAlgorithm() {
-   
+
+    // 🧹 PANELLERİ TEMİZLE
+    document.getElementById("primPanel").innerHTML = "";
+    document.getElementById("dijkstraPanel").innerHTML = "";
+    document.getElementById("bellmanPanel").innerHTML = "";
+    document.querySelector("#edgeTable tbody").innerHTML = "";
+
+    // ⭐ PRIM TOTAL WEIGHT TEMİZLE
+    document.querySelectorAll(".totalWeightBox").forEach(e => e.remove());
+
+    // PANELLERİ GİZLE
     document.getElementById("kruskalPanel").style.display="none";
     document.getElementById("primPanel").style.display="none";
     document.getElementById("dijkstraPanel").style.display="none";
     document.getElementById("bellmanPanel").style.display="none";
     
     let alg = document.getElementById("algorithmSelect").value;
-    if (alg !== "kruskal" && startNode === null) {
-    alert("Lütfen başlangıç düğümü seçin.");
-    return;
-   }
-    const panel = document.getElementById("kruskalPanel");
 
+    if (alg !== "kruskal" && startNode === null) {
+        alert("Lütfen başlangıç düğümü seçin.");
+        return;
+    }
+
+    const panel = document.getElementById("kruskalPanel");
     panel.style.display = "none";
 
     if (alg === "kruskal") {
@@ -236,9 +279,10 @@ function startAlgorithm() {
             alert("Kruskal directed graph üzerinde çalışmaz.");
             return;
         }
+
         document.getElementById("kruskalPanel").style.display="block";
         runKruskal();
-}
+    }
 
     if (alg === "prim") {
 
@@ -249,7 +293,9 @@ function startAlgorithm() {
 
         graph.isDirected = false;
         document.getElementById("directedToggle").checked = false;
-        document.getElementById("primPanel").style.display="block";        runPrim(startNode);
+
+        document.getElementById("primPanel").style.display="block";
+        runPrim(startNode);
     }
 
     if (alg === "dijkstra") {
@@ -292,9 +338,12 @@ function updateEdgeTable(edges, currentIndex, resultMap) {
 }
 
 function showTotalWeight(value){
+
     const panel = document.querySelector(".rightPanel");
 
     const div = document.createElement("div");
+
+    div.classList.add("totalWeightBox"); // ⭐ EKLENDİ
     div.style.marginTop = "15px";
     div.style.fontWeight = "bold";
     div.innerText = "Prim MST Toplam Ağırlık: " + value;
@@ -364,3 +413,12 @@ function updateBellmanTable(dist, iteration){
 
     panel.innerHTML += html;
 }
+window.addEventListener("resize", () => {
+
+    const rect = canvas.getBoundingClientRect();
+
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+
+    drawGraph();   // yeniden çiz
+});
